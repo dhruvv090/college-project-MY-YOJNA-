@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>myScheme | Notifications</title>
+  <style>
+    /* --- Professional admin panel styles (compact + responsive) --- */
+    :root{
+      --bg:#f4f7fb; --card:#fff; --muted:#6b7280; --accent:#0b72d7; --danger:#e53e3e;
+      --glass: rgba(11,114,215,0.06);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%; margin:0; background:var(--bg); color:#111;}
+    .wrap{max-width:1200px; margin:28px auto; padding:20px;}
+    header{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px}
+    header h1{font-size:20px; margin:0; color:#0b2540}
+    .top-actions{display:flex; gap:10px; align-items:center}
+    .btn{background:var(--accent); color:#fff; border:0; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600}
+    .btn.ghost{background:transparent; color:var(--accent); border:1px solid rgba(11,114,215,0.12)}
+    .btn.danger{background:var(--danger)}
+    .btn:disabled{opacity:0.6; cursor:not-allowed}
+    .card{background:var(--card); border-radius:12px; padding:16px; box-shadow:0 6px 18px rgba(15,23,42,0.04); margin-bottom:16px}
+    .grid{display:grid; gap:12px}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
+    input[type="text"], input[type="number"], select, textarea{
+      width:100%; padding:10px; border-radius:8px; border:1px solid #e6e9ef; background:#fafbfd;
+      font-size:14px; color:#0b2540; box-sizing:border-box;
+    }
+    .inline{display:flex; gap:10px; align-items:center}
+    .small{font-size:13px; color:var(--muted)}
+    table{width:100%; border-collapse:collapse; font-size:14px}
+    th,td{padding:10px; text-align:left; border-bottom:1px solid #f1f3f6}
+    th{background:#fbfcfe; font-weight:600; color:#35424a}
+    .users-toolbar{display:flex; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px}
+    .checkbox{width:16px; height:16px}
+    .toast{position:fixed; right:20px; bottom:20px; background:#111; color:#fff; padding:10px 14px; border-radius:8px; box-shadow:0 8px 20px rgba(2,6,23,0.2); z-index:1000}
+    .muted-note{font-size:13px; color:var(--muted)}
+    .status-indicator{display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:600}
+    .status-connected{background:#d1fae5; color:#065f46}
+    .status-error{background:#fecaca; color:#991b1b}
+    @media (max-width:900px){
+      .grid.cols-3{grid-template-columns:1fr}
+      header{flex-direction:column; align-items:flex-start; gap:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Notification Panel</h1>
+        <div class="small muted-note">Send targeted notification emails to users (age, gender, caste, state, occupation).</div>
+      </div>
+      <div class="top-actions">
+        <div id="connection-status" class="status-indicator status-error">Connecting...</div>
+      </div>
+    </header>
+
+    <!-- Filters -->
+    <section class="card">
+      <div style="display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap">
+        <div style="flex:1; min-width:280px">
+          <div class="grid cols-3" style="gap:12px">
+            <div>
+              <label>Age range</label>
+              <div class="inline">
+                <input id="age-min" type="number" placeholder="Min age" />
+                <input id="age-max" type="number" placeholder="Max age" />
+              </div>
+            </div>
+            <div>
+              <label>Gender</label>
+              <select id="gender">
+                <option value="">Any</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label>Caste</label>
+              <select id="caste">
+                <option value="">Any</option>
+                <option value="general">General</option>
+                <option value="obc">OBC</option>
+                <option value="sc">SC</option>
+                <option value="st">ST</option>
+              </select>
+            </div>
+
+            <div>
+              <label>State</label>
+              <input id="state" type="text" placeholder="e.g., Maharashtra" />
+            </div>
+            <div>
+              <label>Occupation</label>
+              <input id="occupation" type="text" placeholder="e.g., Farmer, Student" />
+            </div>
+            <div>
+              <label>Limit results</label>
+              <input id="limit" type="number" placeholder="100 (max rows)" value="100" />
+            </div>
+          </div>
+        </div>
+
+        <div style="min-width:220px; display:flex; gap:8px; align-items:center">
+          <button id="fetch-users" class="btn">Fetch Users</button>
+          <button id="clear-filters" class="btn ghost">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Users table -->
+    <section class="card">
+      <div class="users-toolbar">
+        <div>
+          <button id="select-all" class="btn ghost">Select All</button>
+          <button id="deselect-all" class="btn ghost">Deselect</button>
+          <span id="match-count" style="margin-left:12px" class="small muted-note">0 matched</span>
+        </div>
+        <div class="muted-note">Tip: review selected recipients before sending.</div>
+      </div>
+
+      <div style="overflow:auto; max-height:360px">
+        <table id="users-table" aria-live="polite">
+          <thead>
+            <tr>
+              <th style="width:40px"><input id="master-checkbox" type="checkbox" class="checkbox"></th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Caste</th>
+              <th>State</th>
+              <th>Occupation</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="8" style="text-align:center; padding:40px; color:#9ca3af">Click "Fetch Users" to load data</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Notification composer -->
+    <section class="card">
+      <h3 style="margin-top:0">Compose Notification</h3>
+      <div class="grid cols-3">
+        <div>
+          <label>Subject</label>
+          <input id="notif-subject" type="text" placeholder="New health scheme — apply now" />
+        </div>
+        <div style="grid-column: span 2">
+          <label>Message (email + in-app)</label>
+          <textarea id="notif-body" rows="5" placeholder="Write notification body... (use {{name}} to personalize)"></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:12px; align-items:center">
+        <button id="send-notif" class="btn">Send Notification</button>
+        <button id="send-queue" class="btn ghost">Queue Only</button>
+        <div id="progress" class="small muted-note"></div>
+      </div>
+
+      <div style="margin-top:10px" class="muted-note">
+        <strong>How it works:</strong> This creates rows in `notifications`, `email_queue`, and `user_notifications` tables. You need a background worker or Edge Function to process the email queue.
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" style="display:none"></div>
+
+  <!-- Supabase script (v2) -->
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script>
+    (function(){
+      // --------- CONFIG - REPLACE WITH YOUR SUPABASE DETAILS ----------
+      const SUPABASE_URL = "https://etbzpwblipfekbrngaxc.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0Ynpwd2JsaXBmZWticm5nYXhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcyNjcxMzgsImV4cCI6MjA3Mjg0MzEzOH0.aYt6lcQrnutSVzY13YdONTFjssYhzFYTEKjFUGvbo_E";
+      
+      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      // DOM refs
+      const $ = id => document.getElementById(id);
+      const tbody = $("users-tbody");
+      const matchCount = $("match-count");
+      const toast = $("toast");
+      const connectionStatus = $("connection-status");
+
+      // Interaction elements
+      const ageMin = $("age-min"), ageMax = $("age-max"), gender = $("gender"), caste = $("caste"), stateFld = $("state"), occupation = $("occupation"), limitFld = $("limit");
+      const fetchBtn = $("fetch-users"), clearFilters = $("clear-filters");
+      const selectAllBtn = $("select-all"), deselectAllBtn = $("deselect-all"), masterCheckbox = $("master-checkbox");
+      const subjectInput = $("notif-subject"), bodyInput = $("notif-body");
+      const sendBtn = $("send-notif"), queueBtn = $("send-queue");
+      const progressText = $("progress");
+
+      // state
+      let users = []; // fetched user objects
+      let selected = new Set();
+
+      // small helper
+      function showToast(msg, timeout=4000){ 
+        toast.textContent = msg; 
+        toast.style.display = "block"; 
+        setTimeout(()=> toast.style.display = "none", timeout); 
+      }
+
+      // ---------- CONNECTION TEST ----------
+      async function testConnection(){
+        try{
+          const { data, error } = await supabase.from('profiles').select('count').limit(1);
+          if(error) throw error;
+          connectionStatus.textContent = "Connected";
+          connectionStatus.className = "status-indicator status-connected";
+          return true;
+        }catch(err){
+          console.error("Connection test failed:", err);
+          connectionStatus.textContent = "Connection Error";
+          connectionStatus.className = "status-indicator status-error";
+          showToast("Database connection failed: " + (err.message || err));
+          return false;
+        }
+      }
+
+      // ---------- FETCH USERS ----------
+      function buildFilters(){
+        const f = {};
+        if(ageMin.value) f.age_min = Number(ageMin.value);
+        if(ageMax.value) f.age_max = Number(ageMax.value);
+        if(gender.value) f.gender = gender.value;
+        if(caste.value) f.caste = caste.value;
+        if(stateFld.value) f.state = stateFld.value.trim();
+        if(occupation.value) f.occupation = occupation.value.trim();
+        if(limitFld.value) f.limit = Number(limitFld.value);
+        return f;
+      }
+
+      async function fetchUsers(){
+        fetchBtn.disabled = true;
+        progressText.textContent = "Fetching users…";
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#9ca3af">Loading...</td></tr>';
+        selected.clear();
+        users = [];
+
+        const f = buildFilters();
+        try{
+          // Build server-side query with supabase
+          let query = supabase
+            .from('profiles')
+            .select('id,name,email,age,gender,caste,state,occupation')
+            .order('created_at', {ascending:false});
+
+          // Numeric age filters
+          if(f.age_min) query = query.gte('age', f.age_min);
+          if(f.age_max) query = query.lte('age', f.age_max);
+
+          // String filters: use ilike for case-insensitive search
+          if(f.gender) query = query.ilike('gender', f.gender);
+          if(f.caste) query = query.ilike('caste', f.caste);
+          if(f.state) query = query.ilike('state', `%${f.state}%`);
+          if(f.occupation) query = query.ilike('occupation', `%${f.occupation}%`);
+          
+          // Limit (default to 1000 if not specified)
+          const limit = f.limit || 1000;
+          query = query.limit(limit);
+
+          const { data, error } = await query;
+          if(error) throw error;
+          
+          users = data || [];
+          renderUsers();
+          progressText.textContent = `Fetched ${users.length} user(s)`;
+          showToast(`Successfully loaded ${users.length} users`);
+          
+        }catch(err){
+          console.error("Fetch error:", err);
+          showToast("Fetch failed: " + (err.message || err));
+          progressText.textContent = "Fetch failed";
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#dc2626">Error loading users. Check console for details.</td></tr>';
+        } finally {
+          fetchBtn.disabled = false;
+        }
+      }
+
+      function renderUsers(){
+        tbody.innerHTML = "";
+        
+        if(users.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:40px; color:#9ca3af">No users found matching your criteria</td></tr>';
+          matchCount.textContent = "0 matched";
+          return;
+        }
+
+        users.forEach(u=>{
+          const tr = document.createElement('tr');
+          const checked = selected.has(u.id) ? 'checked' : '';
+          tr.innerHTML = `
+            <td><input data-id="${u.id}" class="row-checkbox checkbox" type="checkbox" ${checked}></td>
+            <td>${u.name || '-'}</td>
+            <td>${u.email || '-'}</td>
+            <td>${u.age ?? '-'}</td>
+            <td>${u.gender || '-'}</td>
+            <td>${u.caste || '-'}</td>
+            <td>${u.state || '-'}</td>
+            <td>${u.occupation || '-'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+        
+        matchCount.textContent = `${users.length} matched`;
+        
+        // Attach row checkbox listeners
+        document.querySelectorAll('.row-checkbox').forEach(cb=>{
+          cb.addEventListener('change', (e)=>{
+            const id = e.target.dataset.id;
+            if(e.target.checked) selected.add(id); else selected.delete(id);
+            updateMasterCheckbox();
+          });
+        });
+        updateMasterCheckbox();
+      }
+
+      function updateMasterCheckbox() {
+        masterCheckbox.checked = selected.size === users.length && users.length > 0;
+        masterCheckbox.indeterminate = selected.size > 0 && selected.size < users.length;
+      }
+
+      // ---------- Select/deselect helpers ----------
+      selectAllBtn.addEventListener('click', ()=>{
+        users.forEach(u => selected.add(u.id));
+        renderUsers();
+      });
+      
+      deselectAllBtn.addEventListener('click', ()=>{
+        selected.clear();
+        renderUsers();
+      });
+      
+      masterCheckbox.addEventListener('change', (e)=>{
+        if(e.target.checked) {
+          users.forEach(u=>selected.add(u.id));
+        } else {
+          selected.clear();
+        }
+        renderUsers();
+      });
+
+      // ---------- Clear filters ----------
+      clearFilters.addEventListener('click', ()=>{
+        ageMin.value = "";
+        ageMax.value = "";
+        gender.value = "";
+        caste.value = "";
+        stateFld.value = "";
+        occupation.value = "";
+        limitFld.value = "100";
+      });
+
+      fetchBtn.addEventListener('click', fetchUsers);
+
+      // ---------- Compose & Send ----------
+      async function sendNotifications({ queueOnly = false } = {}){
+        if(users.length === 0){ 
+          showToast("No users fetched. Please fetch users first."); 
+          return; 
+        }
+        
+        // Get selected users or all if none selected
+        const recipients = selected.size ? users.filter(u => selected.has(u.id)) : users.slice();
+        if(recipients.length === 0){ 
+          showToast("No recipients selected."); 
+          return; 
+        }
+
+        const subject = subjectInput.value.trim();
+        const body = bodyInput.value.trim();
+        if(!subject || !body){ 
+          showToast("Subject and body are required."); 
+          return; 
+        }
+
+        // Confirmation for large sends
+        if(recipients.length > 100 && !confirm(`You are about to send notifications to ${recipients.length} users. Continue?`)) {
+          return;
+        }
+
+        progressText.textContent = `Preparing ${recipients.length} messages...`;
+        sendBtn.disabled = true; 
+        queueBtn.disabled = true;
+
+        try{
+          // 1) Insert audit record into notifications table
+          const notificationRow = {
+            title: subject,
+            body,
+            filters: buildFilters(),
+            recipient_count: recipients.length,
+            created_at: new Date().toISOString()
+          };
+          
+          const { data: notifData, error: notifErr } = await supabase
+            .from('notifications')
+            .insert([notificationRow])
+            .select()
+            .single();
+            
+          if(notifErr){ 
+            console.warn("Could not insert notifications row:", notifErr); 
+            // Continue anyway
+          }
+
+          // 2) Prepare email_queue rows
+          const emailRows = recipients.map(u => ({
+            to_email: u.email,
+            to_user_id: u.id,
+            subject,
+            body: personalize(body, u),
+            notification_id: notifData?.id || null,
+            status: 'pending',
+            created_at: new Date().toISOString()
+          }));
+
+          // 3) Prepare user_notifications rows (in-app notifications)
+          const inAppRows = recipients.map(u => ({
+            user_id: u.id,
+            title: subject,
+            body: personalize(body, u),
+            notification_id: notifData?.id || null,
+            read: false,
+            created_at: new Date().toISOString()
+          }));
+
+          // Insert in batches to avoid payload size limits
+          const batchSize = 500;
+          
+          // Insert email queue
+          progressText.textContent = "Inserting email queue...";
+          for(let i = 0; i < emailRows.length; i += batchSize){
+            const chunk = emailRows.slice(i, i + batchSize);
+            const { error: qerr } = await supabase.from('email_queue').insert(chunk);
+            if(qerr){ 
+              console.error("Email queue insert error:", qerr); 
+              throw qerr; 
+            }
+          }
+
+          // Insert user notifications
+          progressText.textContent = "Inserting in-app notifications...";
+          for(let i = 0; i < inAppRows.length; i += batchSize){
+            const chunk = inAppRows.slice(i, i + batchSize);
+            const { error: uerr } = await supabase.from('user_notifications').insert(chunk);
+            if(uerr){ 
+              console.warn("user_notifications insert error:", uerr); 
+              // Non-fatal, continue
+            }
+          }
+
+          progressText.textContent = `✅ Queued ${recipients.length} notifications`;
+
+          if(!queueOnly){
+            showToast(`✅ Successfully queued ${recipients.length} notifications! Your background worker should process them soon.`);
+          } else {
+            showToast(`✅ Queued ${recipients.length} notifications (send disabled).`);
+          }
+
+          // Clear form
+          subjectInput.value = "";
+          bodyInput.value = "";
+          
+        }catch(err){
+          console.error("Send error:", err);
+          showToast("❌ Send failed: " + (err.message || err));
+          progressText.textContent = "Send failed";
+        }finally{
+          sendBtn.disabled = false; 
+          queueBtn.disabled = false;
+        }
+      }
+
+      // Personalize helper: replace {{name}} with actual name
+      function personalize(text, user){
+        return (text || "").replace(/{{\s*name\s*}}/gi, user.name || user.email || 'User');
+      }
+
+      sendBtn.addEventListener('click', ()=> sendNotifications({ queueOnly: false }));
+      queueBtn.addEventListener('click', ()=> sendNotifications({ queueOnly: true }));
+
+      // ---------- INITIALIZATION ----------
+      async function init() {
+        const connected = await testConnection();
+        if (connected) {
+          // Auto-fetch some users to show the interface works
+          limitFld.value = 50;
+          fetchUsers();
+        }
+      }
+
+      // Initialize the app
+      init();
+
+    })();
+  </script>
+</body>
+</html>

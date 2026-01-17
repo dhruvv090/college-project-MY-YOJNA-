@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyYojana - Login & Signup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2b6cb0;
+            --secondary-color: #4c8be1;
+            --bg-color: #f7f9fc;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --muted-color: #666;
+            --border-color: #e2e8f0;
+            --error-color: #e53e3e;
+            --success-color: #38a169;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            background: linear-gradient(45deg, #2b6cb0, #4c8be1);
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            overflow: hidden;
+            min-height: 550px;
+            position: relative;
+        }
+
+        .form-container {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            transition: all 0.6s ease-in-out;
+            padding: 2rem;
+            width: 50%;
+            background-color: var(--card-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+        
+        .form-container.sign-up {
+            left: 0;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .form-container.sign-in {
+            left: 0;
+            z-index: 2;
+        }
+
+        .container.active .sign-in {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        .container.active .sign-up {
+            transform: translateX(100%);
+            opacity: 1;
+            z-index: 5;
+        }
+
+        form {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            color: var(--text-color);
+            background-color: #f0f4f8;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 0.8rem 2.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .toggle-container {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 100%;
+            overflow: hidden;
+            transition: all 0.6s ease-in-out;
+            border-radius: 150px 0 0 100px;
+            z-index: 1000;
+        }
+
+        .container.active .toggle-container {
+            transform: translateX(-100%);
+            border-radius: 0 100px 100px 0;
+        }
+
+        .toggle {
+            background: var(--primary-color);
+            color: #fff;
+            position: relative;
+            left: -100%;
+            height: 100%;
+            width: 200%;
+            transform: translateX(0);
+            transition: all 0.6s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container.active .toggle {
+            transform: translateX(50%);
+        }
+
+        .toggle-panel {
+            width: 50%;
+            padding: 0 2rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle-panel h1 {
+            color: #fff;
+            font-size: 2rem;
+        }
+
+        .toggle-panel p {
+            font-size: 0.9rem;
+            margin: 1rem 0;
+            max-width: 300px;
+        }
+
+        .toggle-panel button {
+            background: transparent;
+            border: 2px solid #fff;
+            color: #fff;
+            padding: 0.8rem 2.5rem;
+            font-weight: 600;
+        }
+        
+        .message-box {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            width: 100%;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .message-box.success {
+            background-color: var(--success-color);
+            color: #fff;
+        }
+        
+        .message-box.error {
+            background-color: var(--error-color);
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                min-height: 700px;
+            }
+            .form-container, .toggle-container {
+                width: 100%;
+                position: relative;
+                transition: none;
+            }
+            .toggle-container {
+                border-radius: 0;
+                order: 1;
+                flex-grow: 1;
+            }
+            .form-container {
+                order: 2;
+                flex-grow: 1;
+                width: 100%;
+            }
+            .container.active .toggle-container,
+            .container.active .sign-up,
+            .container.active .sign-in {
+                transform: none;
+            }
+            .toggle {
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+            }
+            .toggle-panel {
+                width: 100%;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="container">
+        <div class="form-container sign-up">
+            <form id="signupForm">
+                <h1>Create Account</h1>
+                <p>Register with your details</p>
+                <input type="text" id="signup-name" placeholder="Full Name" required>
+                <input type="email" id="signup-email" placeholder="Email" required>
+                <input type="password" id="signup-password" placeholder="Password (min 6 chars)" required>
+                <input type="number" id="signup-age" placeholder="Age" required>
+                <select id="signup-gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+                <select id="signup-caste" required>
+                    <option value="">Select Caste</option>
+                    <option value="general">General</option>
+                    <option value="obc">OBC</option>
+                    <option value="sc">SC</option>
+                    <option value="st">ST</option>
+                </select>
+                <input type="text" id="signup-category" placeholder="Category (e.g., Student)" required>
+                <input type="text" id="signup-occupation" placeholder="Occupation" required>
+                <input type="text" id="signup-state" placeholder="State" required>
+                <button type="submit">Sign Up</button>
+            </form>
+            <div id="signup-message" class="message-box" style="display:none;"></div>
+        </div>
+        
+        <div class="form-container sign-in">
+            <form id="loginForm">
+                <h1>Sign In</h1>
+                <p>Use your email account</p>
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <a href="#">Forgot Your Password?</a>
+                <button type="submit">Sign In</button>
+            </form>
+            <div id="login-message" class="message-box" style="display:none;"></div>
+        </div>
+
+        <div class="toggle-container">
+            <div class="toggle">
+                <div class="toggle-panel toggle-left">
+                    <h1>Welcome Back!</h1>
+                    <p>Enter your personal details to use all of site features</p>
+                    <button class="hidden" id="login">Sign In</button>
+                </div>
+                <div class="toggle-panel toggle-right">
+                    <h1>Hello, Friend!</h1>
+                    <p>Register with your personal details to use all of site features</p>
+                    <button class="hidden" id="register">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script>
+        const container = document.getElementById('container');
+        const registerBtn = document.getElementById('register');
+        const loginBtn = document.getElementById('login');
+
+        registerBtn.addEventListener('click', () => {
+            container.classList.add("active");
+        });
+
+        loginBtn.addEventListener('click', () => {
+            container.classList.remove("active");
+        });
+
+        const SUPABASE_URL = "https://etbzpwblipfekbrngaxc.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0Ynpwd2JsaXBmZWticm5nYXhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcyNjcxMzgsImV4cCI6MjA3Mjg0MzEzOH0.aYt6lcQrnutSVzY13YdONTFjssYhzFYTEKjFUGvbo_E";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const signupForm = document.getElementById('signupForm');
+        const loginForm = document.getElementById('loginForm');
+        const signupMessage = document.getElementById('signup-message');
+        const loginMessage = document.getElementById('login-message');
+        
+        async function signUpUser(email, password, userData) {
+            try {
+                const { data, error } = await supabaseClient.auth.signUp({ email, password });
+                if (error) throw error;
+                
+                const { data: userProfileData, error: profileError } = await supabaseClient
+                    .from('profiles')
+                    .insert([{ id: data.user.id, ...userData }]);
+                    
+                if (profileError) throw profileError;
+                
+                signupMessage.style.display = 'block';
+                signupMessage.className = 'message-box success';
+                signupMessage.textContent = 'Registration successful! You can now log in.';
+                signupForm.reset();
+                container.classList.remove("active"); // Switch to login form
+                
+            } catch (error) {
+                console.error('Signup error:', error);
+                signupMessage.style.display = 'block';
+                signupMessage.className = 'message-box error';
+                signupMessage.textContent = error.message;
+            }
+        }
+        
+        async function signInUser(email, password) {
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                
+                loginMessage.style.display = 'block';
+                loginMessage.className = 'message-box success';
+                loginMessage.textContent = 'Login successful! Redirecting...';
+                window.location.href = 'index.html';
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                loginMessage.style.display = 'block';
+                loginMessage.className = 'message-box error';
+                loginMessage.textContent = error.message;
+            }
+        }
+        
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const userData = {
+                name: document.getElementById('signup-name').value,
+                age: document.getElementById('signup-age').value,
+                gender: document.getElementById('signup-gender').value,
+                caste: document.getElementById('signup-caste').value,
+                category: document.getElementById('signup-category').value,
+                occupation: document.getElementById('signup-occupation').value,
+                state: document.getElementById('signup-state').value,
+            };
+            signUpUser(email, password, userData);
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            signInUser(email, password);
+        });
+    </script>
+</body>
+</html>

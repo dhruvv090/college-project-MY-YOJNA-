@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MyYojana: Your One-Stop Platform for Government Schemes</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <style>
+      /* General styles for user profile */
+      .user-profile {
+        display: none;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .user-profile .profile-link {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .user-name {
+        font-weight: 500;
+        color: #333;
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .profile-icon {
+        font-size: 1.5rem;
+        color: #2b6cb0;
+      }
+
+      .logout-btn {
+        background-color: #e0e0e0;
+        color: #333;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      .logout-btn:hover {
+        background-color: #d0d0d0;
+      }
+
+      /* Mobile menu specific styles */
+      .mobile-menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+      }
+
+      @media (max-width: 768px) {
+        .mobile-menu-toggle {
+          display: block;
+        }
+
+        .main-nav {
+          display: none;
+          flex-direction: column;
+          position: absolute;
+          top: 60px; /* Adjust based on header height */
+          right: 0;
+          width: 100%;
+          background-color: #fff;
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+          padding: 1rem;
+        }
+
+        .main-nav.nav-active {
+          display: flex;
+        }
+
+        .nav-links {
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .nav-links li {
+          width: 100%;
+          text-align: center;
+        }
+
+        .nav-links li a,
+        .nav-links li .profile-link {
+          display: block;
+          padding: 10px;
+          border: 1px solid #eee;
+          border-radius: 5px;
+        }
+      }
+
+      /* Hero Slider styles */
+      .hero-slider-section {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .slider-track {
+        display: flex;
+        transition: transform 0.5s ease-in-out;
+      }
+
+      .slider-item {
+        min-width: 100%;
+        display: none;
+        opacity: 0;
+        transition: opacity 1s ease-in-out;
+      }
+
+      .slider-item.active {
+        display: block;
+        opacity: 1;
+      }
+
+      .slider-content {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        padding: 2rem 0;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .slider-dots {
+        display: flex;
+        justify-content: center;
+        margin-top: 1rem;
+      }
+
+      .slider-dots .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: #ccc;
+        margin: 0 5px;
+        cursor: pointer;
+      }
+
+      .slider-dots .dot.active {
+        background-color: #2b6cb0;
+      }
+
+      .slider-prev-btn,
+      .slider-next-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        border: none;
+        padding: 1rem;
+        cursor: pointer;
+        z-index: 10;
+      }
+
+      .slider-prev-btn {
+        left: 0;
+      }
+
+      .slider-next-btn {
+        right: 0;
+      }
+
+
+      
+    </style>
+
+  
+</style>
+
+  </head>
+  <body>
+    <header class="main-header">
+      <div class="header-content">
+        <div class="logo-container">
+          <img
+            src="https://i.ibb.co/6y4jGk0/my-Yojana-logo.png"
+            alt="MyYojana Logo"
+            class="logo"
+          />
+          <span class="logo-text">myYojana</span>
+        </div>
+        <nav class="main-nav">
+          <div class="search-bar-container">
+            <input
+              type="text"
+              placeholder="Search for schemes..."
+              class="search-input"
+            />
+            <button class="search-btn">🔍</button>
+          </div>
+          <ul class="nav-links">
+            <li><div id="google_translate_element"></div></li>
+            <li id="auth-links">
+              <a href="log.html" class="nav-link sign-in-btn">Sign In</a>
+              <a href="login_signup.html" class="nav-link sign-up-btn"
+                >Sign Up</a
+              >
+            </li>
+            <li id="user-profile" class="user-profile" style="display: none">
+              <a href="dashboard.html" class="profile-link">
+                <i class="fas fa-user-circle profile-icon"></i>
+                <span id="user-name" class="user-name"></span>
+              </a>
+              <button id="logout-btn" class="logout-btn">Log Out</button>
+            </li>
+          </ul>
+        </nav>
+        <button class="mobile-menu-toggle">☰</button>
+      </div>
+    </header>
+
+    <div class="notification-ticker-wrapper">
+      <div class="notification-ticker">
+        <div class="ticker-content">
+          <span
+            >**New Scheme Alert:** Apply for the Kisan Samman Nidhi Yojana by
+            October 31st!</span
+          >
+          <span
+            >**Update:** Pradhan Mantri Awas Yojana eligibility criteria has been
+            revised.</span
+          >
+          <span
+            >**Important:** Check your application status for Beti Bachao Beti
+            Padhao.</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="hero-slider-section full-width">
+        <div class="slider-track">
+          <div class="slider-item active">
+            <div class="slider-content">
+              <div class="slider-text">
+                <h1>Pradhan Mantri Suraksha Bima Yojana</h1>
+                <p>
+                  Secure your future with insurance worth up to ₹2,00,000/- at a
+                  minimal premium of just ₹20/- per annum.
+                </p>
+                <a href="#" class="call-to-action-btn">Learn More</a>
+              </div>
+              <div class="slider-image-wrapper">
+                <img
+                  src="https://i.ibb.co/D7wzM8B/myscheme-1-hero.png"
+                  alt="Happy family benefiting from government schemes"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-content">
+              <div class="slider-text">
+                <h1>Pradhan Mantri Fasal Bima Yojana</h1>
+                <p>
+                  Protect your crops from natural disasters and secure your
+                  livelihood as a farmer. Get insured for your crops today!
+                </p>
+                <a href="#" class="call-to-action-btn">Apply Now</a>
+              </div>
+              <div class="slider-image-wrapper">
+                <img
+                  src="https://i.ibb.co/6P0wM3R/farmer-hero.png"
+                  alt="Farmer in a field"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-content">
+              <div class="slider-text">
+                <h1>Atal Pension Yojana</h1>
+                <p>
+                  Start saving for your retirement today and get a guaranteed
+                  pension from ₹1,000 to ₹5,000 per month.
+                </p>
+                <a href="#" class="call-to-action-btn">Find Out More</a>
+              </div>
+              <div class="slider-image-wrapper">
+                <img
+                  src="https://i.ibb.co/jR0HhF3/senior-citizen-hero.png"
+                  alt="Senior citizen smiling"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-content">
+              <div class="slider-text">
+                <h1>Beti Bachao Beti Padhao</h1>
+                <p>
+                  A scheme to empower girls through education and health.
+                  Support the cause and learn about the benefits for girl
+                  children.
+                </p>
+                <a href="#" class="call-to-action-btn">Discover Schemes</a>
+              </div>
+              <div class="slider-image-wrapper">
+                <img
+                  src="https://i.ibb.co/S7q6b3x/girl-child-hero.png"
+                  alt="Schoolgirl with backpack"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-content">
+              <div class="slider-text">
+                <h1>Skill India Mission</h1>
+                <p>
+                  Enhance your skills with free training programs. Find courses
+                  in your area and boost your career opportunities.
+                </p>
+                <a href="#" class="call-to-action-btn">Get Started</a>
+              </div>
+              <div class="slider-image-wrapper">
+                <img
+                  src="https://i.ibb.co/yY1h29b/skill-hero.png"
+                  alt="People in a workshop"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="slider-prev-btn">&lt;</button>
+        <button class="slider-next-btn">&gt;</button>
+        <div class="slider-dots"></div>
+      </section>
+
+      <section class="stats-section">
+        <div class="stat-card">
+          <h2 class="stat-number">3930+</h2>
+          <p class="stat-label">Total Schemes</p>
+        </div>
+        <div class="stat-card">
+          <h2 class="stat-number">550+</h2>
+          <p class="stat-label">Central Schemes</p>
+        </div>
+        <div class="stat-card">
+          <h2 class="stat-number">3370+</h2>
+          <p class="stat-label">State/UT Schemes</p>
+        </div>
+      </section>
+
+      <section class="categories-section">
+        <h2>Explore Schemes by Category</h2>
+        <div class="category-grid">
+          <a href="agri.html" class="category-card">
+            <img
+              src="https://i.ibb.co/3v6YgR1/agriculture-icon.png"
+              alt="Agriculture icon"
+            />
+            <p class="category-title">Agriculture & Rural</p>
+            <span class="scheme-count">659 Schemes</span>
+          </a>
+          <a href="bank.html" class="category-card">
+            <img
+              src="https://i.ibb.co/tD5jV1y/banking-icon.png"
+              alt="Banking icon"
+            />
+            <p class="category-title">Banking & Insurance</p>
+            <span class="scheme-count">276 Schemes</span>
+          </a>
+          <a href="business.html" class="category-card">
+            <img
+              src="https://i.ibb.co/4MjwH85/business-icon.png"
+              alt="Business icon"
+            />
+            <p class="category-title">Business & Entrepreneurship</p>
+            <span class="scheme-count">588 Schemes</span>
+          </a>
+          <a href="education.html" class="category-card">
+            <img
+              src="https://i.ibb.co/8Y5K6z8/education-icon.png"
+              alt="Education icon"
+            />
+            <p class="category-title">Education & Learning</p>
+            <span class="scheme-count">957 Schemes</span>
+          </a>
+          <a href="health.html" class="category-card">
+            <img
+              src="https://i.ibb.co/xJ52MvG/health-icon.png"
+              alt="Health icon"
+            />
+            <p class="category-title">Health & Wellness</p>
+            <span class="scheme-count">222 Schemes</span>
+          </a>
+          <a href="house.html" class="category-card">
+            <img
+              src="https://i.ibb.co/v4B0g52/housing-icon.png"
+              alt="Housing icon"
+            />
+            <p class="category-title">Housing & Shelter</p>
+            <span class="scheme-count">182 Schemes</span>
+          </a>
+          <a href="science.html" class="category-card">
+            <img
+              src="https://i.ibb.co/yQ68yH6/social-welfare-icon.png"
+              alt="Social Welfare icon"
+            />
+            <p class="category-title">Social Welfare</p>
+            <span class="scheme-count">1375 Schemes</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="faq-section">
+        <div class="faq-image-container">
+          <img
+            src="https://i.ibb.co/yY1h29b/myscheme-faq.png"
+            alt="People asking questions"
+            class="faq-image"
+          />
+        </div>
+        <div class="faq-content">
+          <h2>Frequently Asked Questions</h2>
+          <div class="faq-item">
+            <button class="faq-question">What is myScheme?</button>
+            <div class="faq-answer">
+              <p>
+                MyYojana is a centralized website that lists all government
+                schemes—local, state, and central—in one place for easy access.
+              </p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question">How does myScheme work?</button>
+            <div class="faq-answer">
+              <p>
+                The website uses basic user details to recommend only relevant
+                schemes and helps users discover local, state, and central
+                government schemes that match their personal details like age,
+                income, and location.
+              </p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question">
+              Can I apply for schemes through myScheme?
+            </button>
+            <div class="faq-answer">
+              <p>
+                The platform will guide you step-by-step, but it redirects you
+                to the official government website to apply directly for the
+                scheme.
+              </p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question">
+              What information about a particular scheme can I find?
+            </button>
+            <div class="faq-answer">
+              <p>
+                You can find details, required documents, and eligibility
+                criteria for each scheme on the platform.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="main-footer">
+      <div class="footer-grid">
+        <div class="footer-column branding-col">
+          <div class="footer-logo">
+            <img
+              src="https://i.ibb.co/6y4jGk0/my-Yojana-logo.png"
+              alt="MyYojana Logo"
+            />
+            <span>myyoajana</span>
+          </div>
+          <div class="powered-by">
+            <p>Powered by</p>
+            <img
+              src="https://i.ibb.co/P44v5Vd/digital-india-logo.png"
+              alt="Digital India Logo"
+            />
+            <p>Digital India Corporation(DIC)</p>
+          </div>
+          <div class="social-icons">
+            <a href="#" aria-label="Facebook"
+              ><i class="fab fa-facebook-f"></i
+            ></a>
+            <a href="#" aria-label="Twitter"
+              ><i class="fab fa-twitter"></i
+            ></a>
+            <a href="#" aria-label="Instagram"
+              ><i class="fab fa-instagram"></i
+            ></a>
+            <a href="#" aria-label="LinkedIn"
+              ><i class="fab fa-linkedin-in"></i
+            ></a>
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Accessibility Statement</a></li>
+            <li><a href="#">Disclaimer</a></li>
+            <li><a href="#">Terms & Conditions</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Useful Links</h3>
+          <div class="useful-links-grid">
+            <img
+              src="https://i.ibb.co/jT7B55y/useful-link1.png"
+              alt="Useful Link 1"
+            />
+            <img
+              src="https://i.ibb.co/b3M0wQG/useful-link2.png"
+              alt="Useful Link 2"
+            />
+            <img
+              src="https://i.ibb.co/c1t2g1S/useful-link3.png"
+              alt="Useful Link 3"
+            />
+            <img
+              src="https://i.ibb.co/c8L0T0f/useful-link4.png"
+              alt="Useful Link 4"
+            />
+            <img
+              src="https://i.ibb.co/7C96T5M/useful-link5.png"
+              alt="Useful Link 5"
+            />
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Get in Touch</h3>
+          <address>
+            4th Floor, stanza, Electronics<br />
+            Niketan, Kalubai nagarx, wagholi<br />
+            Pune - 412207, India
+          </address>
+          <p>
+            Support: <br /><a href="mailto:myyojana[at]digitalindia[dot]gov[dot]"
+              >myyojana[at]digitalindia[dot]gov[dot]in</a
+            >
+          </p>
+        </div>
+      </div>
+      <div class="copyright">
+        <p>&copy; 2025 MyYojana</p>
+      </div>
+    </footer>
+
+    <script type="text/javascript">
+      function googleTranslateElementInit() {
+        new google.translate.TranslateElement(
+          {
+            pageLanguage: 'en',
+            includedLanguages: 'en,hi,mr,ur,ta',
+            layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+          },
+          'google_translate_element',
+        );
+      }
+    </script>
+    <script
+      type="text/javascript"
+      src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+    ></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    
+<script>
+    const SUPABASE_URL = 'https://etbzpwblipfekbrngaxc.supabase.co';
+    const SUPABASE_KEY =
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0Ynpwd2JsaXBmZWticm5nYXhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcyNjcxMzgsImV4cCI6MjA3Mjg0MzEzOH0.aYt6lcQrnutSVzY13YdONTFjssYhzFYTEKjFUGvbo_E';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const authLinks = document.getElementById('auth-links');
+        const userProfile = document.getElementById('user-profile');
+        const userName = document.getElementById('user-name');
+        const logoutBtn = document.getElementById('logout-btn');
+        
+        const sliderItems = document.querySelectorAll('.slider-item');
+        const prevButton = document.querySelector('.slider-prev-btn');
+        const nextButton = document.querySelector('.slider-next-btn');
+        const sliderDots = document.querySelector('.slider-dots');
+        const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+        const mainNav = document.querySelector('.main-nav');
+
+        let currentSlide = 0;
+        let slideInterval;
+
+        // Slider functionality
+        function showSlide(index) {
+            sliderItems.forEach((item, i) => {
+                item.classList.remove('active');
+                if (i === index) {
+                    item.classList.add('active');
+                }
+            });
+            updateDots(index);
+        }
+
+        function updateDots(index) {
+            sliderDots.innerHTML = '';
+            sliderItems.forEach((_, i) => {
+                const dot = document.createElement('span');
+                dot.classList.add('dot');
+                if (i === index) {
+                    dot.classList.add('active');
+                }
+                dot.addEventListener('click', () => {
+                    currentSlide = i;
+                    showSlide(currentSlide);
+                    resetInterval();
+                });
+                sliderDots.appendChild(dot);
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % sliderItems.length;
+            showSlide(currentSlide);
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + sliderItems.length) % sliderItems.length;
+            showSlide(currentSlide);
+        }
+
+        function resetInterval() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 3000);
+        }
+
+        if (prevButton && nextButton) {
+            prevButton.addEventListener('click', () => {
+                prevSlide();
+                resetInterval();
+            });
+
+            nextButton.addEventListener('click', () => {
+                nextSlide();
+                resetInterval();
+            });
+        }
+
+        if (sliderItems.length > 0) {
+            showSlide(currentSlide);
+            resetInterval();
+        }
+
+        // Mobile menu toggle logic
+        if (mobileMenuToggle) {
+            mobileMenuToggle.addEventListener('click', () => {
+                mainNav.classList.toggle('nav-active');
+            });
+        }
+
+        // Logout button handler - Set up once, outside of auth state change
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                console.log('Logout button clicked');
+                
+                try {
+                    const { error } = await supabaseClient.auth.signOut();
+                    if (error) {
+                        console.error('Error logging out:', error.message);
+                        alert('Failed to log out. Please try again.');
+                    } else {
+                        console.log('User logged out successfully.');
+                        // Force a page reload to clear any cached state
+                        window.location.href = window.location.origin;
+                    }
+                } catch (error) {
+                    console.error('Logout failed:', error);
+                    alert('An unexpected error occurred. Please try again.');
+                }
+            });
+        }
+
+        // Handle authentication state changes
+        async function updateAuthUI(session) {
+            if (session) {
+                // User is logged in
+                if (authLinks) authLinks.style.display = 'none';
+                if (userProfile) userProfile.style.display = 'flex';
+                
+                if (userName) {
+                    // Set email as default
+                    userName.textContent = session.user.email;
+                    
+                    // Try to get the user's name from profiles table
+                    try {
+                        const { data: profile, error } = await supabaseClient
+                            .from('profiles')
+                            .select('name')
+                            .eq('id', session.user.id)
+                            .single();
+
+                        if (profile && profile.name) {
+                            userName.textContent = profile.name;
+                        }
+                    } catch (error) {
+                        console.error('Error fetching user profile:', error);
+                    }
+                }
+            } else {
+                // User is not logged in
+                if (authLinks) authLinks.style.display = 'flex';
+                if (userProfile) userProfile.style.display = 'none';
+            }
+        }
+
+        // Check initial session
+        supabaseClient.auth.getSession().then(({ data: { session } }) => {
+            updateAuthUI(session);
+        });
+
+        // Listen for auth state changes
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+            console.log('Auth state changed:', event);
+            updateAuthUI(session);
+        });
+
+        // FAQ accordion functionality (if you have it)
+        const faqQuestions = document.querySelectorAll('.faq-question');
+        faqQuestions.forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const isOpen = answer.style.display === 'block';
+                
+                // Close all answers
+                document.querySelectorAll('.faq-answer').forEach(a => {
+                    a.style.display = 'none';
+                });
+                
+                // Toggle current answer
+                if (!isOpen) {
+                    answer.style.display = 'block';
+                }
+            });
+        });
+    });
+</script>
+<script>
+/* FAQ accordion — ready to paste */
+document.addEventListener('DOMContentLoaded', () => {
+  const faqQuestions = document.querySelectorAll('.faq-question');
+  if (!faqQuestions.length) return;
+
+  // Initialize answers: hide them and prepare transition
+  document.querySelectorAll('.faq-answer').forEach(a => {
+    a.style.overflow = 'hidden';
+    a.style.maxHeight = '0px';
+    a.style.transition = 'max-height 300ms ease';
+    a.setAttribute('aria-hidden', 'true');
+    a.dataset.open = 'false';
+    // ensure display:none initially so layout not broken (if not already none)
+    a.style.display = 'none';
+  });
+
+  // Helper to close an answer (with transition)
+  const closeAnswer = (answer) => {
+    if (!answer) return;
+    answer.dataset.open = 'false';
+    answer.setAttribute('aria-hidden', 'true');
+    // set max-height to 0 to animate collapse
+    answer.style.maxHeight = '0px';
+    // after transition ends, set display:none to remove from flow
+    const onEnd = (e) => {
+      if (e.propertyName !== 'max-height') return;
+      answer.style.display = 'none';
+      answer.removeEventListener('transitionend', onEnd);
+    };
+    answer.addEventListener('transitionend', onEnd);
+    // also update previous question aria-expanded if exists
+    const btn = answer.previousElementSibling;
+    if (btn && btn.classList.contains('faq-question')) btn.setAttribute('aria-expanded', 'false');
+  };
+
+  // Helper to open an answer (with transition)
+  const openAnswer = (answer) => {
+    if (!answer) return;
+    // ensure visible to measure
+    answer.style.display = 'block';
+    // force reflow to pick up display change
+    const sh = answer.scrollHeight + 'px';
+    // apply height (this will animate because we set transition earlier)
+    answer.style.maxHeight = sh;
+    answer.dataset.open = 'true';
+    answer.setAttribute('aria-hidden', 'false');
+    const btn = answer.previousElementSibling;
+    if (btn && btn.classList.contains('faq-question')) btn.setAttribute('aria-expanded', 'true');
+  };
+
+  faqQuestions.forEach(q => {
+    // accessibility defaults
+    q.setAttribute('aria-expanded', 'false');
+    q.style.cursor = 'pointer';
+
+    q.addEventListener('click', (ev) => {
+      ev.preventDefault();
+
+      // Find the .faq-answer related to this question
+      // Prefer .faq-item wrapper pattern, otherwise nextElementSibling
+      const parent = q.closest('.faq-item');
+      const answer = parent ? parent.querySelector('.faq-answer') : q.nextElementSibling;
+
+      if (!answer) return;
+
+      const isOpen = answer.dataset.open === 'true' || (answer.style.maxHeight && answer.style.maxHeight !== '0px');
+
+      // Close all other answers first
+      document.querySelectorAll('.faq-answer').forEach(a => {
+        if (a !== answer && (a.dataset.open === 'true' || a.style.maxHeight !== '0px')) {
+          closeAnswer(a);
+        }
+      });
+
+      // Toggle the clicked one
+      if (isOpen) {
+        closeAnswer(answer);
+      } else {
+        openAnswer(answer);
+      }
+    });
+  });
+});
+</script>
+
+  </body>
+</html>

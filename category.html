@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyYojana - Agriculture & Rural Schemes</title>
+  <link rel="stylesheet" href="category.css">
+</head>
+<body>
+  <header class="main-header">
+    <div class="header-content">
+      <div class="logo-container">
+        <img src="https://i.ibb.co/6y4jGk0/my-Yojana-logo.png" alt="MyYojana Logo" class="logo">
+        <span class="logo-text">myScheme</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="schemes-page-content">
+    <div class="main-content-wrapper">
+
+      <!-- Sidebar -->
+      <aside class="filter-sidebar">
+        <div class="sidebar-header">
+          <h2 class="filter-heading">Filter By <span class="reset-filters">Reset Filters</span></h2>
+        </div>
+        <div class="filter-group">
+          <label>State</label>
+          <select id="state-filter">
+            <option value="">All</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Maharashtra">Maharashtra</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Gender</label>
+          <select id="gender-filter">
+            <option value="">All</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Age</label>
+          <select id="age-filter">
+            <option value="">All</option>
+            <option value="0-18">0-18</option>
+            <option value="18-35">18-35</option>
+            <option value="35-60">35-60</option>
+            <option value="60+">60+</option>
+          </select>
+        </div>
+        <div class="filter-group">
+  <label>Caste</label>
+  <select id="caste-filter">
+    <option value="">All</option>
+    <option value="open">Open</option>
+    <option value="obc">OBC</option>
+    <option value="sc">SC</option>
+    <option value="st">ST</option>
+  </select>
+</div>
+<div class="filter-group">
+  <label>Residence</label>
+  <select id="Residence-filter">
+    <option value="">All</option>
+    <option value="urbon">Urbon</option>
+    <option value="rular">Rular</option>
+  </select>
+</div>
+   <div class="filter-group">
+  <label>Employement Status</label>
+  <select id="employ-filter">
+    <option value="">All</option>
+    <option value="employed">employed</option>
+    <option value="self">self employed</option>
+    <option value="unemployed">unemployed</option>
+  </select>
+</div>
+<div class="filter-group">
+  <label>Occupation</label>
+  <select id="age-filter">
+    <option value="">All</option>
+    <option value="0-18">farmer</option>
+    <option value="18-35">labour</option>
+    <option value="35-60">govrement Employement</option>
+    <option value="60+">other</option>
+  </select>
+</div>
+<div class="filter-group">
+  <label>Other</label>
+  <select id="age-filter">
+    <option value="">All</option>
+    <option value="minority">Minority</option>
+    <option value="differently abled">differently abled</option>
+    <option value="DBT Scheme">DBT Scheme</option>
+    <option value="60+">Below Poverty Line</option>
+     <option value="60+">Student</option>
+  </select>
+</div>
+
+
+      </aside>
+
+      <!-- Main Content -->
+      <section class="scheme-list">
+
+        <!-- Admin Panel -->
+       
+    <div class="admin-panel">
+    <button id="toggle-form">+ Add New Scheme</button>
+    <form id="scheme-form" style="display:none; margin-top:1rem;">
+      <input type="text" id="scheme-title" placeholder="Scheme Title" required>
+      <select id="scheme-type">
+        <option value="state">State</option>
+        <option value="central">Central</option>
+      </select>
+      <input type="text" id="scheme-state" placeholder="State (optional)">
+      <input type="text" id="scheme-gender" placeholder="Gender (comma separated)">
+      <input type="text" id="scheme-age" placeholder="Age range (e.g. 18-35)">
+      <textarea id="scheme-description" placeholder="Description"></textarea>
+      <button type="submit" style="color: blue;">Save Scheme</button>
+    </form>
+  </div>
+       
+
+        <!-- Search + Tabs -->
+        <div class="search-bar-list">
+          <input type="text" id="search-input" placeholder="Search scheme...">
+        </div>
+        <div class="scheme-tabs">
+          <button class="tab-button active" data-schemetype="all">All Schemes</button>
+          <button class="tab-button" data-schemetype="state">State Schemes</button>
+          <button class="tab-button" data-schemetype="central">Central Schemes</button>
+        </div>
+        <div class="list-header">
+          <span>We found <span id="scheme-count">0</span> schemes</span>
+        </div>
+
+        <!-- Schemes will load here -->
+        <div id="schemes-container"></div>
+        <!-- Pagination -->
+<div class="pagination" id="pagination"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Supabase + Custom JS -->
+  <script src="https://unpkg.com/@supabase/supabase-js"></script>
+  <script src="category.js"></script>
+</body>
+</html>

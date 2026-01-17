@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/admin.js"></script>
+</head>
+<body>
+  <h2>Admin Dashboard</h2>
+
+  <h3>Add Scheme</h3>
+  <input id="schemeTitle" placeholder="Title">
+  <input id="schemeDesc" placeholder="Description">
+  <input id="minAge" type="number" placeholder="Min Age">
+  <input id="maxAge" type="number" placeholder="Max Age">
+  <input id="maxIncome" type="number" placeholder="Max Income">
+  <button onclick="addScheme()">Add Scheme</button>
+
+  <h3>Send Notification</h3>
+  <input id="notifyMessage" placeholder="Message">
+  <input id="notifyLocation" placeholder="Location filter">
+  <button onclick="sendNotification()">Send</button>
+</body>
+</html>

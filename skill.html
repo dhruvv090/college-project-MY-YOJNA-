@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyYojana - Skill Schemes</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f7f9fc; }
+        header { background:#e53e3e; color:#fff; padding:1rem 2rem; display:flex; align-items:center; }
+        .logo { height:40px; margin-right:.5rem; }
+        .main-content-wrapper { display:flex; max-width:1200px; margin:2rem auto; gap:2rem; }
+        .filter-sidebar { width:260px; background:#fff; padding:1rem; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,.1); }
+        .filter-group { margin-bottom:1rem; }
+        .filter-group label { font-weight:bold; display:block; margin-bottom:.3rem; }
+        .filter-group select { width:100%; padding:.5rem; border:1px solid #ccc; border-radius:4px; }
+        .scheme-list { flex:1; }
+        .search-bar-list input { width:100%; padding:.6rem; border:1px solid #ccc; border-radius:20px; margin-bottom:1rem; }
+        .scheme-tabs { display:flex; gap:.5rem; margin-bottom:1rem; }
+        .tab-button { padding:.5rem 1rem; border:1px solid #ccc; border-radius:20px; background:#f0f0f0; cursor:pointer; }
+        .tab-button.active { background:#e53e3e; color:#fff; border-color:#e53e3e; }
+        .scheme-card { background:#fff; padding:1rem; border-radius:8px; margin-bottom:1rem; border-left:5px solid #e53e3e; }
+        .scheme-card h3 { margin:0 0 .5rem; color:#2b6cb0; }
+        .scheme-card button.delete-btn { background:red; color:#fff; border:none; padding:.4rem .8rem; border-radius:4px; cursor:pointer; }
+        .pagination { display:flex; justify-content:center; gap:.5rem; margin-top:1rem; }
+        .pagination button { padding:.4rem .8rem; border:1px solid #ccc; background:#fff; cursor:pointer; }
+        .pagination button.active { background:#e53e3e; color:#fff; border-color:#e53e3e; }
+        .admin-panel { background:#fff; padding:1rem; border-radius:8px; margin-bottom:1rem; border:2px dashed #e53e3e; }
+        .admin-panel form { display:flex; flex-direction:column; gap:.5rem; margin-top:1rem; }
+        .admin-panel input, .admin-panel select, .admin-panel textarea { padding:.5rem; border:1px solid #ccc; border-radius:4px; }
+        .admin-panel button { padding:.6rem; background:#e53e3e; color:#fff; border:none; border-radius:4px; cursor:pointer; }
+        
+
+
+        #google_translate_element {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 9999;
+    background: #fff;
+    padding: 6px 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    font-family: Arial, sans-serif;
+  }
+
+  /* Dropdown select ko clean banane ka trick */
+  .goog-te-combo {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* Google watermark remove (iframe ke bahar ka hide karna) */
+  .goog-logo-link, .goog-te-gadget span {
+    display: none !important;
+  }
+
+  .goog-te-gadget {
+    font-size: 0 !important;
+  }
+
+    </style>
+</head>
+<body>
+    <header>
+        <div style="display:flex;align-items:center;">
+            <img src="https://i.ibb.co/6y4jGk0/my-Yojana-logo.png" alt="logo" class="logo">
+            <h2>Skill Schemes</h2>
+            <div id="google_translate_element"></div>
+
+        </div>
+    </header>
+
+    <main class="schemes-page-content">
+        <div class="main-content-wrapper">
+
+            <!-- Sidebar Filters -->
+            <aside class="filter-sidebar">
+                <h3>Filter By</h3>
+                <div class="filter-group">
+                    <label>State</label>
+                    <select id="state-filter">
+                        <option value="">All</option>
+                        <option value="Haryana">Haryana</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Gender</label>
+                    <select id="gender-filter">
+                        <option value="">All</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Age</label>
+                    <select id="age-filter">
+                        <option value="">All</option>
+                        <option value="0-18">0-18</option>
+                        <option value="18-35">18-35</option>
+                        <option value="35-60">35-60</option>
+                        <option value="60+">60+</option>
+                    </select>
+                </div>
+            </aside>
+
+            <!-- Main Schemes Section -->
+            <section class="scheme-list">
+
+                <!-- Admin Panel (will be hidden for non-admins) -->
+                <div class="admin-panel" id="admin-panel" style="display:none;">
+                    <button id="toggle-form">+ Add New Scheme</button>
+                    <form id="scheme-form" style="display:none;">
+                        <input type="text" id="scheme-title" placeholder="Scheme Title" required>
+                        <textarea id="scheme-description" placeholder="Description"></textarea>
+                        <select id="scheme-type">
+                            <option value="state">State</option>
+                            <option value="central">Central</option>
+                        </select>
+                        <input type="text" id="scheme-state" placeholder="State (optional)">
+                        <input type="text" id="scheme-gender" placeholder="Gender (comma separated)">
+                        <input type="text" id="scheme-age" placeholder="Age range (e.g. 18-35)">
+                        <button type="submit">Save Scheme</button>
+                    </form>
+                </div>
+
+                <!-- Search + Tabs -->
+                <div class="search-bar-list">
+                    <input type="text" id="search-input" placeholder="Search scheme...">
+                </div>
+                <div class="scheme-tabs">
+                    <button class="tab-button active" data-schemetype="all">All Schemes</button>
+                    <button class="tab-button" data-schemetype="state">State Schemes</button>
+                    <button class="tab-button" data-schemetype="central">Central Schemes</button>
+                </div>
+                <div class="list-header">
+                    <span>We found <span id="scheme-count">0</span> schemes</span>
+                </div>
+
+                <!-- Schemes -->
+                <div id="schemes-container"></div>
+                <div class="pagination" id="pagination"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Supabase + JS -->
+    <script src="https://unpkg.com/@supabase/supabase-js"></script>
+    <script>
+        const SUPABASE_URL = "https://etbzpwblipfekbrngaxc.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0Ynpwd2JsaXBmZWticm5nYXhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcyNjcxMzgsImV4cCI6MjA3Mjg0MzEzOH0.aYt6lcQrnutSVzY13YdONTFjssYhzFYTEKjFUGvbo_E";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const schemesContainer = document.getElementById("schemes-container");
+        const schemeCount = document.getElementById("scheme-count");
+        const pagination = document.getElementById("pagination");
+        const adminPanel = document.getElementById("admin-panel");
+        let allSchemes = [];
+        let currentPage = 1;
+        const pageSize = 5;
+        const PAGE_CATEGORY = "skill"; // fixed category
+        const ADMIN_EMAIL = "myyojana5@gmail.com";
+
+        // Check Admin (only mytojana5@gmail.com)
+        async function checkAdmin() {
+            const { data: { user }, error } = await supabaseClient.auth.getUser();
+            const email = user?.email || null;
+            if (email === ADMIN_EMAIL) {
+                adminPanel.style.display = "block";
+            } else {
+                adminPanel.style.display = "none";
+            }
+        }
+
+        // Toggle Form
+        document.getElementById("toggle-form").addEventListener("click", () => {
+            const form = document.getElementById("scheme-form");
+            form.style.display = form.style.display === "none" ? "block" : "none";
+        });
+
+        // Create Scheme Card
+        function createSchemeCard(s) {
+            const card = document.createElement("div");
+            card.className = "scheme-card";
+            card.dataset.schemetype = s.type;
+            card.dataset.state = s.state || "";
+            card.dataset.gender = s.gender || "";
+            card.dataset.age = s.age || "";
+            card.innerHTML = `
+                <h3>${s.title}</h3>
+                <p>${s.description}</p>
+                <button class="delete-btn">Delete</button>
+            `;
+            card.querySelector(".delete-btn").addEventListener("click", async () => {
+                const { error } = await supabaseClient.from("schemes").delete().eq("id", s.id);
+                if (!error) {
+                    allSchemes = allSchemes.filter(x => x.id !== s.id);
+                    renderSchemes();
+                } else {
+                    alert("Delete failed: " + error.message);
+                }
+            });
+            return card;
+        }
+
+        // Render Schemes
+        function renderSchemes() {
+            schemesContainer.innerHTML = "";
+            const activeTab = document.querySelector(".tab-button.active").dataset.schemetype;
+            const stateVal = document.getElementById("state-filter").value;
+            const genderVal = document.getElementById("gender-filter").value;
+            const ageVal = document.getElementById("age-filter").value;
+            const query = document.getElementById("search-input").value.toLowerCase();
+
+            let filtered = allSchemes.filter(s => {
+                const matchesTab = activeTab === "all" || s.type === activeTab;
+                const matchesState = !stateVal || (s.state || "").toLowerCase() === stateVal.toLowerCase();
+                const matchesGender = !genderVal || (s.gender || "").toLowerCase().includes(genderVal.toLowerCase());
+                const matchesAge = !ageVal || (s.age || "").includes(ageVal);
+                const matchesSearch =
+                    (s.title || "").toLowerCase().includes(query) ||
+                    (s.description || "").toLowerCase().includes(query);
+                return matchesTab && matchesState && matchesGender && matchesAge && matchesSearch;
+            });
+
+            schemeCount.textContent = filtered.length;
+            const start = (currentPage - 1) * pageSize;
+            const paginated = filtered.slice(start, start + pageSize);
+            paginated.forEach(s => schemesContainer.appendChild(createSchemeCard(s)));
+            renderPagination(filtered.length);
+        }
+
+        function renderPagination(total) {
+            pagination.innerHTML = "";
+            const totalPages = Math.ceil(total / pageSize);
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement("button");
+                btn.textContent = i;
+                if (i === currentPage) btn.classList.add("active");
+                btn.addEventListener("click", () => { currentPage = i; renderSchemes(); });
+                pagination.appendChild(btn);
+            }
+        }
+
+        // Fetch Schemes (only health category)
+        async function fetchSchemes() {
+            const { data, error } = await supabaseClient.from("schemes")
+                .select("*")
+                .eq("category", PAGE_CATEGORY)
+                .order("created_at", { ascending: false });
+            if (!error) {
+                allSchemes = data;
+                renderSchemes();
+            }
+        }
+
+        // Add New Scheme
+        document.getElementById("scheme-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const newScheme = {
+                title: document.getElementById("scheme-title").value,
+                description: document.getElementById("scheme-description").value,
+                type: document.getElementById("scheme-type").value,
+                state: document.getElementById("scheme-state").value,
+                gender: document.getElementById("scheme-gender").value,
+                age: document.getElementById("scheme-age").value,
+                category: PAGE_CATEGORY
+            };
+            const { data, error } = await supabaseClient.from("schemes").insert([newScheme]).select().single();
+            if (!error) {
+                allSchemes.unshift(data);
+                renderSchemes();
+                e.target.reset();
+                e.target.style.display = "none";
+            } else {
+                alert("Insert error: " + error.message);
+            }
+        });
+
+        // Tab switch
+        document.querySelectorAll(".tab-button").forEach(tab => {
+            tab.addEventListener("click", () => {
+                document.querySelectorAll(".tab-button").forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+                currentPage = 1;
+                renderSchemes();
+            });
+        });
+
+        // Filters + Search
+        ["state-filter", "gender-filter", "age-filter", "search-input"].forEach(id => {
+            document.getElementById(id).addEventListener("input", () => { currentPage = 1; renderSchemes(); });
+        });
+
+        // Initial fetch and admin check
+        fetchSchemes();
+        checkAdmin();
+    </script>
+    <script type="text/javascript">
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement(
+      { pageLanguage: 'en', includedLanguages: 'en,hi,mr,gu,ta,te,bn,pa,ur' }, 
+      'google_translate_element'
+    );
+  }
+</script>
+
+<script type="text/javascript" 
+  src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit">
+</script>
+
+</body>
+</html>
